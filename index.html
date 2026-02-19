@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Digital Clock Overlay</title>
+
+  <!-- Cute font (fallbacks included) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --ink: #D8B4FE; /* 淡紫色，可改 */
+      --time-size: 64px;
+      --date-size: 22px;
+      --shadow: 0 2px 14px rgba(0,0,0,.20);
+    }
+
+    /* Transparent background */
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    /* Centered overlay */
+    .wrap {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      background: transparent;
+    }
+
+    .clock {
+      font-family: "Baloo 2", "Comic Sans MS", "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.1;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      text-shadow: var(--shadow);
+      padding: 6px 10px;
+    }
+
+    .time {
+      font-size: var(--time-size);
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .date {
+      margin-top: 6px;
+      font-size: var(--date-size);
+      font-weight: 500;
+      letter-spacing: .5px;
+      opacity: 0.95;
+      white-space: nowrap;
+    }
+
+    /* Optional: scale down automatically on small canvases */
+    @media (max-width: 420px) {
+      :root { --time-size: 52px; --date-size: 18px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="clock" aria-label="digital clock">
+      <div class="time" id="time">00:00</div>
+      <div class="date" id="date">0000-00-00 周一</div>
+    </div>
+  </div>
+
+  <script>
+    // 24-hour, no seconds
+    function pad2(n){ return String(n).padStart(2, "0"); }
+
+    const weekdayCN = ["周日","周一","周二","周三","周四","周五","周六"];
+
+    function tick(){
+      const now = new Date();
+
+      const hh = pad2(now.getHours());
+      const mm = pad2(now.getMinutes());
+      document.getElementById("time").textContent = `${hh}:${mm}`;
+
+      const yyyy = now.getFullYear();
+      const MM = pad2(now.getMonth() + 1);
+      const dd = pad2(now.getDate());
+      const wd = weekdayCN[now.getDay()];
+      document.getElementById("date").textContent = `${yyyy}-${MM}-${dd} ${wd}`;
+    }
+
+    // Update on minute boundary to avoid drift
+    function start(){
+      tick();
+      const now = new Date();
+      const msToNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds();
+      setTimeout(() => {
+        tick();
+        setInterval(tick, 60 * 1000);
+      }, msToNextMinute);
+    }
+
+    start();
+  </script>
+</body>
+</html>

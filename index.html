@@ -12,10 +12,10 @@
 
   <style>
     :root{
-      --ink: #D8B4FE;         
-      --time-size: 118px;     /* ✅ 字体更大：原来 96px */
-      --date-size: 40px;      /* ✅ 日期更大：原来 32px */
-      --margin: 24px;         
+      --ink: #A855F7;         /* ✅ 更深的紫色（你也可以换成 #9333EA / #7C3AED） */
+      --time-size: 118px;
+      --date-size: 40px;
+      --margin: 24px;
       --shadow: 0 1px 2px rgba(0,0,0,.35);
     }
 
@@ -51,21 +51,22 @@
       background: transparent;
     }
 
+    /* ✅ 日期在上 */
+    .date {
+      font-size: var(--date-size);
+      font-weight: 600;
+      letter-spacing: .5px;
+      opacity: 0.98;
+      white-space: nowrap;
+      text-shadow: var(--shadow);
+      margin-bottom: 10px;  /* 和时间拉开一点距离 */
+    }
+
     .time {
       font-size: var(--time-size);
       font-weight: 700;
       letter-spacing: 1px;
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      text-shadow: var(--shadow);
-    }
-
-    .date {
-      margin-top: 12px;
-      font-size: var(--date-size);
-      font-weight: 600;
-      letter-spacing: .5px;
-      opacity: 0.95;
       white-space: nowrap;
       text-shadow: var(--shadow);
     }
@@ -75,8 +76,8 @@
 <body>
   <div class="wrap">
     <div class="clock" aria-label="digital clock">
-      <div class="time" id="time">00:00</div>
       <div class="date" id="date">0000-00-00 周一</div>
+      <div class="time" id="time">00:00</div>
     </div>
   </div>
 
@@ -86,11 +87,14 @@
 
     function tick(){
       const now = new Date();
-      document.getElementById("time").textContent =
-        `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
+      // Date YYYY-MM-DD 周X
       document.getElementById("date").textContent =
         `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())} ${weekdayCN[now.getDay()]}`;
+
+      // Time HH:MM (24h, no seconds)
+      document.getElementById("time").textContent =
+        `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
     }
 
     function start(){

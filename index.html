@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Digital Clock Overlay</title>
+  <title>Digital Clock Overlay (1080p)</title>
 
-  <!-- Cute font (fallbacks included) -->
+  <!-- Cute font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&display=swap" rel="stylesheet">
 
   <style>
     :root{
-      --ink: #D8B4FE; /* 淡紫色，可改 */
-      --time-size: 64px;
-      --date-size: 22px;
-      --shadow: 0 2px 14px rgba(0,0,0,.20);
+      --ink: #D8B4FE;         /* 淡紫色 */
+      --time-size: 96px;      /* 适合网页源 1200×300 或 1600×400 */
+      --date-size: 32px;
+      --margin: 24px;         /* 距离屏幕边缘的边距 */
+      --shadow: 0 1px 2px rgba(0,0,0,.35); /* 轻微描边感：更清晰；想更“干净”可注释掉 */
     }
 
     /* Transparent background */
@@ -27,24 +28,30 @@
       overflow: hidden;
     }
 
-    /* Centered overlay */
+    /* Full canvas */
     .wrap {
       width: 100%;
       height: 100%;
-      display: grid;
-      place-items: center;
+      position: relative;
       background: transparent;
     }
 
+    /* Top-right fixed */
     .clock {
-      font-family: "Baloo 2", "Comic Sans MS", "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      position: absolute;
+      top: var(--margin);
+      right: var(--margin);
+
+      font-family: "Baloo 2", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
       color: var(--ink);
-      text-align: center;
-      line-height: 1.1;
+      text-align: right;
+      line-height: 1.08;
       user-select: none;
       -webkit-font-smoothing: antialiased;
-      text-shadow: var(--shadow);
-      padding: 6px 10px;
+      text-rendering: geometricPrecision;
+
+      padding: 8px 12px;
+      background: transparent;
     }
 
     .time {
@@ -53,20 +60,17 @@
       letter-spacing: 1px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      text-shadow: var(--shadow);
     }
 
     .date {
-      margin-top: 6px;
+      margin-top: 10px;
       font-size: var(--date-size);
-      font-weight: 500;
+      font-weight: 600;
       letter-spacing: .5px;
       opacity: 0.95;
       white-space: nowrap;
-    }
-
-    /* Optional: scale down automatically on small canvases */
-    @media (max-width: 420px) {
-      :root { --time-size: 52px; --date-size: 18px; }
+      text-shadow: var(--shadow);
     }
   </style>
 </head>
@@ -82,16 +86,17 @@
   <script>
     // 24-hour, no seconds
     function pad2(n){ return String(n).padStart(2, "0"); }
-
     const weekdayCN = ["周日","周一","周二","周三","周四","周五","周六"];
 
     function tick(){
       const now = new Date();
 
+      // Time HH:MM
       const hh = pad2(now.getHours());
       const mm = pad2(now.getMinutes());
       document.getElementById("time").textContent = `${hh}:${mm}`;
 
+      // Date YYYY-MM-DD 周X
       const yyyy = now.getFullYear();
       const MM = pad2(now.getMonth() + 1);
       const dd = pad2(now.getDate());

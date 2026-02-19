@@ -12,14 +12,13 @@
 
   <style>
     :root{
-      --ink: #D8B4FE;         /* 淡紫色 */
-      --time-size: 96px;      /* 适合网页源 1200×300 或 1600×400 */
-      --date-size: 32px;
-      --margin: 24px;         /* 距离屏幕边缘的边距 */
-      --shadow: 0 1px 2px rgba(0,0,0,.35); /* 轻微描边感：更清晰；想更“干净”可注释掉 */
+      --ink: #D8B4FE;         
+      --time-size: 118px;     /* ✅ 字体更大：原来 96px */
+      --date-size: 40px;      /* ✅ 日期更大：原来 32px */
+      --margin: 24px;         
+      --shadow: 0 1px 2px rgba(0,0,0,.35);
     }
 
-    /* Transparent background */
     html, body {
       width: 100%;
       height: 100%;
@@ -28,7 +27,6 @@
       overflow: hidden;
     }
 
-    /* Full canvas */
     .wrap {
       width: 100%;
       height: 100%;
@@ -36,7 +34,6 @@
       background: transparent;
     }
 
-    /* Top-right fixed */
     .clock {
       position: absolute;
       top: var(--margin);
@@ -64,7 +61,7 @@
     }
 
     .date {
-      margin-top: 10px;
+      margin-top: 12px;
       font-size: var(--date-size);
       font-weight: 600;
       letter-spacing: .5px;
@@ -84,27 +81,18 @@
   </div>
 
   <script>
-    // 24-hour, no seconds
     function pad2(n){ return String(n).padStart(2, "0"); }
     const weekdayCN = ["周日","周一","周二","周三","周四","周五","周六"];
 
     function tick(){
       const now = new Date();
+      document.getElementById("time").textContent =
+        `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
-      // Time HH:MM
-      const hh = pad2(now.getHours());
-      const mm = pad2(now.getMinutes());
-      document.getElementById("time").textContent = `${hh}:${mm}`;
-
-      // Date YYYY-MM-DD 周X
-      const yyyy = now.getFullYear();
-      const MM = pad2(now.getMonth() + 1);
-      const dd = pad2(now.getDate());
-      const wd = weekdayCN[now.getDay()];
-      document.getElementById("date").textContent = `${yyyy}-${MM}-${dd} ${wd}`;
+      document.getElementById("date").textContent =
+        `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())} ${weekdayCN[now.getDay()]}`;
     }
 
-    // Update on minute boundary to avoid drift
     function start(){
       tick();
       const now = new Date();
